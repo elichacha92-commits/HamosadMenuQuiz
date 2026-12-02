@@ -1,0 +1,2340 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HAMOSAD - מבחן תפריט לעובדי דלפק</title>
+    <style>
+        /* פלטת צבעים אותנטית בהשראת התפריט הפיזי של HAMOSAD */
+        :root {
+            --bg-paper: #EFECE6;
+            --bg-paper-deep: #E5E0D7;
+            --bg-card: #F8F6F1;
+            --bg-surface: #FFFFFF;
+            --border-subtle: #DCD5C9;
+            --border-strong: #C5BCB0;
+            --text-primary: #2E2924;
+            --text-secondary: #5C544B;
+            --text-muted: #847B70;
+            --brand-red: #C6462B;
+            --brand-red-hover: #A8371F;
+            --brand-red-soft: rgba(198, 70, 43, 0.11);
+            --brand-red-border: rgba(198, 70, 43, 0.36);
+            --brand-sage: #4E6E58;
+            --brand-sage-hover: #3F5B48;
+            --brand-sage-soft: rgba(78, 110, 88, 0.13);
+            --brand-sage-border: rgba(78, 110, 88, 0.42);
+            --amber-warn: #B86B1A;
+            --amber-soft: rgba(184, 107, 26, 0.12);
+            --radius-sm: 10px;
+            --radius-md: 14px;
+            --radius-lg: 20px;
+            --shadow-card: 0 12px 30px rgba(46, 41, 36, 0.08);
+            --shadow-btn: 0 4px 12px rgba(198, 70, 43, 0.22);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100%;
+            background-color: var(--bg-paper);
+            background-image: radial-gradient(rgba(46, 41, 36, 0.04) 1px, transparent 0);
+            background-size: 20px 20px;
+            color: var(--text-primary);
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.5;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* סרגל עליון */
+        .top-header {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            background-color: rgba(248, 246, 241, 0.96);
+            border-bottom: 1px solid var(--border-subtle);
+            backdrop-filter: blur(6px);
+        }
+
+        .header-inner {
+            max-width: 780px;
+            margin: 0 auto;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand-box {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-logo {
+            width: 44px;
+            height: 44px;
+            border-radius: var(--radius-sm);
+            background-color: var(--bg-surface);
+            border: 1.5px solid var(--brand-red-border);
+            color: var(--brand-red);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 2px 6px rgba(46, 41, 36, 0.05);
+        }
+
+        .brand-title {
+            margin: 0;
+            font-size: 22px;
+            font-weight: 900;
+            letter-spacing: 0.14em;
+            color: var(--brand-red);
+            line-height: 1.05;
+        }
+
+        .brand-subtitle {
+            margin: 3px 0 0;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .header-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .employee-chip {
+            display: none;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-primary);
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            padding: 6px 11px;
+            border-radius: var(--radius-sm);
+        }
+
+        @media (min-width: 600px) {
+            .employee-chip {
+                display: inline-flex;
+            }
+        }
+
+        .progress-pill {
+            font-size: 12px;
+            font-weight: 800;
+            color: #FFFFFF;
+            background-color: var(--brand-red);
+            padding: 6px 12px;
+            border-radius: var(--radius-sm);
+            letter-spacing: 0.03em;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 5px;
+            background-color: var(--bg-paper-deep);
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background-color: var(--brand-red);
+            transition: width 0.25s ease;
+        }
+
+        /* פריסה מרכזית */
+        .main-container {
+            max-width: 740px;
+            margin: 0 auto;
+            padding: 22px 16px 42px;
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 24px 20px;
+            box-shadow: var(--shadow-card);
+        }
+
+        @media (min-width: 640px) {
+            .card {
+                padding: 34px 34px;
+            }
+        }
+
+        .fade-enter {
+            animation: cardFade 0.22s ease-out;
+        }
+
+        @keyframes cardFade {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* מסך פתיחה */
+        .welcome-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .hero-emblem-wrap {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 10px 20px;
+            margin-bottom: 14px;
+            background-color: var(--bg-surface);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            color: var(--brand-red);
+        }
+
+        .hero-brand-word {
+            font-size: 24px;
+            font-weight: 900;
+            letter-spacing: 0.16em;
+            color: var(--brand-red);
+        }
+
+        .badge-ribbon {
+            display: inline-block;
+            font-size: 12px;
+            font-weight: 800;
+            color: #FFFFFF;
+            background-color: var(--brand-red);
+            padding: 4px 14px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            letter-spacing: 0.04em;
+        }
+
+        .welcome-title {
+            margin: 0 0 8px;
+            font-size: 28px;
+            font-weight: 900;
+            color: var(--text-primary);
+        }
+
+        @media (min-width: 640px) {
+            .welcome-title {
+                font-size: 34px;
+            }
+        }
+
+        .welcome-desc {
+            margin: 0 auto;
+            max-width: 500px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .stat-box {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 13px 8px;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: 900;
+            line-height: 1.2;
+            color: var(--text-primary);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-top: 3px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .text-input {
+            width: 100%;
+            background-color: var(--bg-surface);
+            color: var(--text-primary);
+            border: 1.5px solid var(--border-strong);
+            border-radius: var(--radius-md);
+            padding: 13px 16px;
+            font-size: 16px;
+            font-weight: 600;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .text-input::placeholder {
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        .text-input:focus {
+            border-color: var(--brand-red);
+            box-shadow: 0 0 0 3px var(--brand-red-soft);
+        }
+
+        .error-text {
+            margin: 6px 0 0;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--brand-red);
+        }
+
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 14px 16px;
+            margin-bottom: 22px;
+            cursor: pointer;
+        }
+
+        .toggle-title {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .toggle-sub {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 46px;
+            height: 26px;
+            flex-shrink: 0;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            inset: 0;
+            background-color: #C7BEB2;
+            border-radius: 999px;
+            transition: background-color 0.2s ease;
+        }
+
+        .toggle-slider::before {
+            content: "";
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            right: 3px;
+            top: 3px;
+            background-color: #FFFFFF;
+            border-radius: 50%;
+            box-shadow: 0 1px 3px rgba(46, 41, 36, 0.25);
+            transition: transform 0.2s ease;
+        }
+
+        .toggle-switch input:checked + .toggle-slider {
+            background-color: var(--brand-red);
+        }
+
+        .toggle-switch input:checked + .toggle-slider::before {
+            transform: translateX(-20px);
+        }
+
+        /* כפתורים */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: none;
+            border-radius: var(--radius-md);
+            font-weight: 800;
+            cursor: pointer;
+            transition: background-color 0.15s ease, opacity 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+            user-select: none;
+        }
+
+        .btn:active:not(:disabled) {
+            transform: scale(0.99);
+        }
+
+        .btn:disabled {
+            opacity: 0.42;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 15px 20px;
+            font-size: 17px;
+            background-color: var(--brand-red);
+            color: #FFFFFF;
+            box-shadow: var(--shadow-btn);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background-color: var(--brand-red-hover);
+        }
+
+        .btn-confirm {
+            width: 100%;
+            padding: 14px 20px;
+            font-size: 16px;
+            background-color: var(--text-primary);
+            color: #F8F6F1;
+        }
+
+        .btn-confirm:hover:not(:disabled) {
+            background-color: #1D1A16;
+        }
+
+        .btn-secondary {
+            padding: 12px 16px;
+            font-size: 14px;
+            background-color: var(--bg-surface);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-strong);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background-color: var(--bg-paper-deep);
+            color: var(--text-primary);
+        }
+
+        .btn-next {
+            padding: 12px 22px;
+            font-size: 15px;
+            background-color: var(--brand-red);
+            color: #FFFFFF;
+        }
+
+        .btn-next:hover:not(:disabled) {
+            background-color: var(--brand-red-hover);
+        }
+
+        .btn-success {
+            padding: 14px 20px;
+            font-size: 15px;
+            background-color: var(--brand-sage);
+            color: #FFFFFF;
+        }
+
+        .btn-success:hover:not(:disabled) {
+            background-color: var(--brand-sage-hover);
+        }
+
+        /* שאלון */
+        .question-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .question-cat {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--brand-red);
+            background-color: var(--brand-red-soft);
+            border: 1px solid var(--brand-red-border);
+            padding: 4px 11px;
+            border-radius: 8px;
+        }
+
+        .question-cat.is-vegan-cat {
+            color: var(--brand-sage);
+            background-color: var(--brand-sage-soft);
+            border-color: var(--brand-sage-border);
+        }
+
+        .question-count {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        .question-title {
+            margin: 0 0 18px;
+            font-size: 20px;
+            font-weight: 900;
+            color: var(--text-primary);
+        }
+
+        @media (min-width: 640px) {
+            .question-title {
+                font-size: 23px;
+            }
+        }
+
+        .builder-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 10px 14px;
+            margin-bottom: 16px;
+        }
+
+        .builder-hint {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--brand-red);
+        }
+
+        .builder-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .selected-counter {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--text-primary);
+            background-color: var(--bg-paper);
+            border: 1px solid var(--border-subtle);
+            padding: 4px 10px;
+            border-radius: 8px;
+        }
+
+        .clear-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: underline;
+            cursor: pointer;
+            padding: 4px 6px;
+        }
+
+        .clear-btn:hover {
+            color: var(--brand-red);
+        }
+
+        /* רשת כפתורי מרכיבים */
+        .ingredients-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        @media (min-width: 600px) {
+            .ingredients-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .ingredient-btn {
+            width: 100%;
+            min-height: 56px;
+            padding: 11px 12px;
+            border-radius: var(--radius-md);
+            border: 1.5px solid var(--border-subtle);
+            background-color: var(--bg-surface);
+            color: var(--text-primary);
+            font-size: 13px;
+            font-weight: 700;
+            text-align: right;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            cursor: pointer;
+            transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .ingredient-btn:hover:not(:disabled) {
+            border-color: var(--brand-red-border);
+            background-color: #FFFDFB;
+        }
+
+        .ingredient-btn:disabled {
+            cursor: default;
+        }
+
+        .ingredient-btn.is-selected {
+            background-color: var(--brand-red-soft);
+            border-color: var(--brand-red);
+            color: var(--text-primary);
+            box-shadow: 0 2px 8px rgba(198, 70, 43, 0.12);
+        }
+
+        .ingredient-btn.res-correct {
+            background-color: var(--brand-sage-soft);
+            border-color: var(--brand-sage);
+            color: #213628;
+        }
+
+        .ingredient-btn.res-missing {
+            background-color: var(--amber-soft);
+            border: 1.5px dashed var(--amber-warn);
+            color: #6B3C0B;
+        }
+
+        .ingredient-btn.res-wrong {
+            background-color: rgba(198, 70, 43, 0.14);
+            border-color: var(--brand-red);
+            color: #7D2210;
+        }
+
+        .ingredient-btn.res-dim {
+            background-color: rgba(248, 246, 241, 0.65);
+            border-color: var(--border-subtle);
+            color: var(--text-muted);
+            opacity: 0.6;
+        }
+
+        .check-box {
+            width: 20px;
+            height: 20px;
+            border-radius: 6px;
+            border: 1.5px solid var(--border-strong);
+            background-color: var(--bg-card);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 900;
+            flex-shrink: 0;
+        }
+
+        .ingredient-btn.is-selected .check-box {
+            background-color: var(--brand-red);
+            border-color: var(--brand-red);
+            color: #FFFFFF;
+        }
+
+        .status-tag {
+            font-size: 11px;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 6px;
+            flex-shrink: 0;
+        }
+
+        .tag-ok {
+            background-color: var(--brand-sage);
+            color: #FFFFFF;
+        }
+
+        .tag-miss {
+            background-color: var(--amber-soft);
+            border: 1px solid var(--amber-warn);
+            color: #7C450B;
+        }
+
+        .tag-bad {
+            background-color: var(--brand-red);
+            color: #FFFFFF;
+        }
+
+        /* שאלה אמריקאית */
+        .single-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .single-option {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: var(--radius-md);
+            border: 1.5px solid var(--border-subtle);
+            background-color: var(--bg-surface);
+            color: var(--text-primary);
+            font-size: 14px;
+            font-weight: 700;
+            text-align: right;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            cursor: pointer;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        @media (min-width: 640px) {
+            .single-option {
+                font-size: 15px;
+            }
+        }
+
+        .single-option:hover:not(:disabled) {
+            border-color: var(--brand-red);
+            background-color: #FFFDFB;
+        }
+
+        .single-option.opt-picked {
+            border-color: var(--brand-red);
+            background-color: var(--brand-red-soft);
+        }
+
+        .single-option.opt-correct {
+            border-color: var(--brand-sage);
+            background-color: var(--brand-sage-soft);
+            color: #1E3325;
+        }
+
+        .single-option.opt-wrong {
+            border-color: var(--brand-red);
+            background-color: rgba(198, 70, 43, 0.14);
+            color: #7D2210;
+        }
+
+        .single-option.opt-dim {
+            opacity: 0.58;
+            background-color: var(--bg-card);
+        }
+
+        .letter-badge {
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            border: 1px solid var(--border-strong);
+            background-color: var(--bg-paper);
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        .single-option.opt-picked .letter-badge {
+            background-color: var(--brand-red);
+            border-color: var(--brand-red);
+            color: #FFFFFF;
+        }
+
+        .single-option.opt-correct .letter-badge {
+            background-color: var(--brand-sage);
+            border-color: var(--brand-sage);
+            color: #FFFFFF;
+        }
+
+        .single-option.opt-wrong .letter-badge {
+            background-color: var(--brand-red);
+            border-color: var(--brand-red);
+            color: #FFFFFF;
+        }
+
+        /* תיבת משוב מיידי */
+        .feedback-box {
+            border-radius: var(--radius-md);
+            padding: 14px 16px;
+            margin-bottom: 18px;
+            border: 1.5px solid transparent;
+            font-size: 14px;
+        }
+
+        .feedback-ok {
+            background-color: var(--brand-sage-soft);
+            border-color: var(--brand-sage-border);
+        }
+
+        .feedback-bad {
+            background-color: var(--brand-red-soft);
+            border-color: var(--brand-red-border);
+        }
+
+        .feedback-heading {
+            font-weight: 900;
+            font-size: 15px;
+            margin-bottom: 4px;
+        }
+
+        .feedback-ok .feedback-heading {
+            color: var(--brand-sage);
+        }
+
+        .feedback-bad .feedback-heading {
+            color: var(--brand-red);
+        }
+
+        .feedback-body {
+            color: var(--text-primary);
+            margin: 0;
+            font-weight: 500;
+        }
+
+        /* סרגל ניווט תחתון */
+        .nav-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .nav-row .btn-next {
+            flex: 1;
+            max-width: 240px;
+        }
+
+        /* מסך תוצאות */
+        .results-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .score-center {
+            text-align: center;
+        }
+
+        .status-banner {
+            display: inline-block;
+            font-size: 12px;
+            font-weight: 900;
+            padding: 6px 14px;
+            border-radius: 999px;
+            margin-bottom: 12px;
+        }
+
+        .banner-pass {
+            background-color: var(--brand-sage-soft);
+            color: var(--brand-sage);
+            border: 1px solid var(--brand-sage-border);
+        }
+
+        .banner-fail {
+            background-color: var(--brand-red-soft);
+            color: var(--brand-red);
+            border: 1px solid var(--brand-red-border);
+        }
+
+        .result-heading {
+            margin: 0 0 4px;
+            font-size: 26px;
+            font-weight: 900;
+            color: var(--text-primary);
+        }
+
+        .result-time {
+            margin: 0 0 20px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .score-boxes {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .score-tile {
+            min-width: 140px;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 14px 20px;
+        }
+
+        .score-tile-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+
+        .score-tile-num {
+            font-size: 38px;
+            font-weight: 900;
+            line-height: 1.15;
+            margin-top: 4px;
+            color: var(--text-primary);
+        }
+
+        .result-summary {
+            margin: 0 auto 22px;
+            max-width: 520px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .result-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        @media (min-width: 600px) {
+            .result-buttons {
+                flex-direction: row;
+                justify-content: center;
+            }
+            .result-buttons .btn-success {
+                flex: 1;
+            }
+        }
+
+        .toast-msg {
+            margin-top: 14px;
+            background-color: var(--brand-sage-soft);
+            border: 1px solid var(--brand-sage-border);
+            color: var(--brand-sage);
+            font-size: 13px;
+            font-weight: 800;
+            padding: 10px 14px;
+            border-radius: var(--radius-md);
+        }
+
+        .review-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding-bottom: 14px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .review-header h3 {
+            margin: 0;
+            font-size: 19px;
+            font-weight: 900;
+            color: var(--text-primary);
+        }
+
+        .review-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .review-card {
+            padding: 14px 16px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-subtle);
+            background-color: var(--bg-surface);
+        }
+
+        .review-card.is-wrong {
+            border-color: var(--brand-red-border);
+            background-color: rgba(198, 70, 43, 0.05);
+        }
+
+        .review-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 6px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            font-weight: 700;
+        }
+
+        .pill-ok {
+            color: var(--brand-sage);
+            background-color: var(--brand-sage-soft);
+            border: 1px solid var(--brand-sage-border);
+            padding: 2px 9px;
+            border-radius: 6px;
+            font-weight: 800;
+        }
+
+        .pill-bad {
+            color: var(--brand-red);
+            background-color: var(--brand-red-soft);
+            border: 1px solid var(--brand-red-border);
+            padding: 2px 9px;
+            border-radius: 6px;
+            font-weight: 800;
+        }
+
+        .review-q {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .review-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .r-tag {
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 9px;
+            border-radius: 8px;
+        }
+
+        .r-tag-ok {
+            background-color: var(--brand-sage-soft);
+            border: 1px solid var(--brand-sage-border);
+            color: #213628;
+        }
+
+        .r-tag-miss {
+            background-color: var(--amber-soft);
+            border: 1px dashed var(--amber-warn);
+            color: #6B3C0B;
+        }
+
+        .r-tag-bad {
+            background-color: rgba(198, 70, 43, 0.14);
+            border: 1px solid var(--brand-red-border);
+            color: #7D2210;
+        }
+
+        .review-ans-line {
+            font-size: 13px;
+            font-weight: 700;
+            margin-top: 4px;
+        }
+
+        .review-exp {
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 1px solid var(--border-subtle);
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .page-footer {
+            text-align: center;
+            padding: 18px 12px 26px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--brand-red);
+            border-top: 1px solid var(--border-subtle);
+            background-color: rgba(248, 246, 241, 0.7);
+        }
+
+        .copy-textarea {
+            position: fixed;
+            top: -2000px;
+            left: 0;
+            opacity: 0;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- סרגל עליון -->
+    <header class="top-header">
+        <div class="header-inner">
+            <div class="brand-box">
+                <div class="brand-logo" aria-hidden="true">
+                    <!-- אייקון ההמבורגר הממותג של HAMOSAD -->
+                    <svg width="26" height="24" viewBox="0 0 36 32" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 13C5 7.5 10.8 4 18 4C25.2 4 31 7.5 31 13H5Z"/>
+                        <rect x="3" y="16.5" width="30" height="4" rx="2"/>
+                        <path d="M5.5 24H30.5C30.5 26.8 28.2 28.5 25.5 28.5H10.5C7.8 28.5 5.5 26.8 5.5 24Z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="brand-title">HAMOSAD</h1>
+                    <p class="brand-subtitle">מבחן תפריט לעובדי דלפק • אבן גבירול 67</p>
+                </div>
+            </div>
+
+            <div id="header-status" class="header-status hidden">
+                <span id="header-employee-name" class="employee-chip"></span>
+                <span id="header-progress-badge" class="progress-pill">1 / 16</span>
+            </div>
+        </div>
+        <div id="top-progress-container" class="progress-track hidden">
+            <div id="top-progress-bar" class="progress-fill"></div>
+        </div>
+    </header>
+
+    <!-- תוכן ראשי -->
+    <main class="main-container">
+        <!-- מסך פתיחה -->
+        <section id="screen-welcome" class="card fade-enter">
+            <div class="welcome-header">
+                <div class="hero-emblem-wrap" aria-hidden="true">
+                    <svg width="34" height="30" viewBox="0 0 36 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 13C5 7.5 10.8 4 18 4C25.2 4 31 7.5 31 13H5Z"/>
+                        <rect x="3" y="16.5" width="30" height="4" rx="2"/>
+                        <path d="M5.5 24H30.5C30.5 26.8 28.2 28.5 25.5 28.5H10.5C7.8 28.5 5.5 26.8 5.5 24Z"/>
+                    </svg>
+                    <span class="hero-brand-word">HAMOSAD</span>
+                </div>
+                <div>
+                    <span class="badge-ribbon">הסמכת דלפק רשמית</span>
+                </div>
+                <h2 class="welcome-title">מבחן תפריט המוסד</h2>
+                <p class="welcome-desc">
+                    בדיקת בקיאות בהרכבי ההמבורגרים, מנות העוף, הקציצות, התוספות והשתייה של HAMOSAD.
+                </p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div id="welcome-q-count" class="stat-value">16</div>
+                    <div class="stat-label">שאלות בשאלון</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" style="color: var(--brand-red);">80%</div>
+                    <div class="stat-label">ציון עובר</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" style="color: var(--brand-sage);">וואטסאפ</div>
+                    <div class="stat-label">סיכום מוכן למנהל</div>
+                </div>
+            </div>
+
+            <form id="start-form" novalidate>
+                <div class="form-group">
+                    <label for="employee-name" class="form-label">שם מלא של העובד או העובדת</label>
+                    <input
+                        type="text"
+                        id="employee-name"
+                        class="text-input"
+                        placeholder="לדוגמה: נועה לוי"
+                        autocomplete="name"
+                    >
+                    <p id="name-error" class="error-text hidden">יש להזין שם מלא של לפחות 2 תווים כדי להתחיל.</p>
+                </div>
+
+                <label for="instant-feedback-toggle" class="toggle-row">
+                    <div>
+                        <div class="toggle-title">משוב מיידי אחרי כל שאלה</div>
+                        <div class="toggle-sub">מציג מיד אילו מרכיבים נבחרו נכון, מה חסר ומה מיותר</div>
+                    </div>
+                    <span class="toggle-switch">
+                        <input type="checkbox" id="instant-feedback-toggle" checked>
+                        <span class="toggle-slider"></span>
+                    </span>
+                </label>
+
+                <button type="submit" class="btn btn-primary">
+                    <span>התחל מבחן</span>
+                    <span aria-hidden="true">←</span>
+                </button>
+            </form>
+        </section>
+
+        <!-- מסך שאלון -->
+        <section id="screen-quiz" class="card fade-enter hidden">
+            <div class="question-meta">
+                <span id="question-category" class="question-cat">קטגוריה</span>
+                <span id="question-counter-text" class="question-count">שאלה 1 מתוך 16</span>
+            </div>
+
+            <h2 id="question-title" class="question-title">טוען שאלה...</h2>
+
+            <div id="builder-toolbar" class="builder-bar hidden">
+                <div class="builder-hint">בחר את כל המרכיבים הנכונים של המנה או התוספת:</div>
+                <div class="builder-actions">
+                    <span id="selected-ingredients-counter" class="selected-counter">נבחרו: 0</span>
+                    <button type="button" id="btn-clear-selection" class="clear-btn">נקה בחירה</button>
+                </div>
+            </div>
+
+            <div id="options-container"></div>
+
+            <div id="builder-submit-wrapper" class="hidden" style="margin-bottom: 18px;">
+                <button type="button" id="btn-submit-build" class="btn btn-confirm" disabled>
+                    אשר הרכבה
+                </button>
+            </div>
+
+            <div id="instant-feedback-box" class="feedback-box hidden">
+                <div id="feedback-title" class="feedback-heading"></div>
+                <p id="feedback-explanation" class="feedback-body"></p>
+            </div>
+
+            <div class="nav-row">
+                <button type="button" id="btn-prev" class="btn btn-secondary">הקודם</button>
+                <button type="button" id="btn-next" class="btn btn-next" disabled>השאלה הבאה</button>
+            </div>
+        </section>
+
+        <!-- מסך תוצאות -->
+        <section id="screen-results" class="results-stack fade-enter hidden">
+            <div class="card score-center">
+                <div id="result-status-banner" class="status-banner banner-pass">סטטוס</div>
+                <h2 id="result-employee-title" class="result-heading">סיכום מבחן</h2>
+                <p id="result-timestamp" class="result-time"></p>
+
+                <div class="score-boxes">
+                    <div class="score-tile">
+                        <div class="score-tile-label">ציון סופי</div>
+                        <div id="result-score-number" class="score-tile-num">0</div>
+                    </div>
+                    <div class="score-tile">
+                        <div class="score-tile-label">תשובות נכונות</div>
+                        <div id="result-correct-ratio" class="score-tile-num">0/16</div>
+                    </div>
+                </div>
+
+                <p id="result-summary-text" class="result-summary"></p>
+
+                <div class="result-buttons">
+                    <button type="button" id="btn-copy-manager" class="btn btn-success">
+                        העתק תוצאות למנהל
+                    </button>
+                    <button type="button" id="btn-retake" class="btn btn-secondary">
+                        התחל מבחן מחדש
+                    </button>
+                </div>
+
+                <div id="copy-toast" class="toast-msg hidden">
+                    הסיכום הועתק ללוח. אפשר להדביק ולשלוח למנהל בוואטסאפ.
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="review-header">
+                    <h3>פירוט תשובות ולמידה</h3>
+                    <span id="review-total-label" class="question-count"></span>
+                </div>
+                <div id="review-list" class="review-list"></div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="page-footer">
+        @hamosad_hamburger | Ibn Gvirol 67, Tel Aviv
+    </footer>
+
+    <textarea id="clipboard-helper" class="copy-textarea" aria-hidden="true" readonly></textarea>
+
+    <script>
+        (function () {
+            "use strict";
+
+            /*
+             * מפזר מרכיבים נכונים בין מסיחים מהתפריט כך שמרכיבים נכונים
+             * לא יופיעו כרצף או זוג סמוך זה ליד זה.
+             */
+            function buildInterleavedIngredients(correctList, decoysList, seed) {
+                var offset = typeof seed === "number" ? seed : 1;
+                var uniqueCorrect = Array.from(new Set(correctList));
+                var correctSet = new Set(uniqueCorrect);
+                var uniqueDecoys = Array.from(new Set(decoysList)).filter(function (item) {
+                    return !correctSet.has(item);
+                });
+
+                var arranged = [];
+                var cIdx = 0;
+                var dIdx = 0;
+
+                if (uniqueDecoys.length > 0 && offset % 2 === 1) {
+                    arranged.push(uniqueDecoys[dIdx++]);
+                }
+
+                while (cIdx < uniqueCorrect.length || dIdx < uniqueDecoys.length) {
+                    if (cIdx < uniqueCorrect.length) {
+                        arranged.push(uniqueCorrect[cIdx++]);
+                    }
+                    if (dIdx < uniqueDecoys.length) {
+                        arranged.push(uniqueDecoys[dIdx++]);
+                    }
+                    if (dIdx < uniqueDecoys.length && (cIdx + offset) % 2 === 0) {
+                        arranged.push(uniqueDecoys[dIdx++]);
+                    }
+                }
+
+                for (var i = 0; i < arranged.length - 1; i++) {
+                    if (correctSet.has(arranged[i]) && correctSet.has(arranged[i + 1])) {
+                        for (var j = i + 2; j < arranged.length; j++) {
+                            if (!correctSet.has(arranged[j])) {
+                                var temp = arranged[i + 1];
+                                arranged[i + 1] = arranged[j];
+                                arranged[j] = temp;
+                                break;
+                            }
+                        }
+                    }
+                }
+
+                return arranged;
+            }
+
+            /*
+             * מאגר השאלות המבוסס על תפריט HAMOSAD:
+             * ללא סוגריים, ללא מחירים, ללא שמות שפים, ללא סנדוויץ' המוסד,
+             * ללא המילים פרגית או חזה עוף, וללא קציצת בקר בסיסית בהרכבות ההמבורגרים.
+             */
+            var QUIZ_QUESTIONS = [
+                {
+                    id: 1,
+                    type: "build",
+                    category: "הרכב את המנה • קלאסי",
+                    question: "הרכב את המבורגר הקלאסי של המוסד ובחר את התוספות, הירקות והרוטב שלו",
+                    correctIngredients: [
+                        "חסה לאליק",
+                        "עגבנייה",
+                        "בצל סגול",
+                        "חמוצים שלנו",
+                        "איולי הבית"
+                    ],
+                    ingredients: buildInterleavedIngredients(
+                        [
+                            "חסה לאליק",
+                            "עגבנייה",
+                            "בצל סגול",
+                            "חמוצים שלנו",
+                            "איולי הבית"
+                        ],
+                        [
+                            "בצל מקורמל",
+                            "ארוגולה",
+                            "צ'דר",
+                            "מיונז",
+                            "בצל צרוב",
+                            "איולי שום לימון",
+                            "סלסת עגבניות"
+                        ],
+                        1
+                    ),
+                    explanation: "בהמבורגר הקלאסי שמים חסה לאליק, עגבנייה, בצל סגול, חמוצים שלנו ואיולי הבית."
+                },
+                {
+                    id: 2,
+                    type: "build",
+                    category: "הרכב את המנה • צ'יזבורגר",
+                    question: "הרכב את צ'יזבורגר המוסד ובחר את התוספות, הגבינה והרוטב שלו",
+                    correctIngredients: [
+                        "ארוגולה",
+                        "חמוצים שלנו",
+                        "צ'דר",
+                        "בצל מקורמל",
+                        "איולי הבית"
+                    ],
+                    ingredients: buildInterleavedIngredients(
+                        [
+                            "ארוגולה",
+                            "חמוצים שלנו",
+                            "צ'דר",
+                            "בצל מקורמל",
+                            "איולי הבית"
+                        ],
+                        [
+                            "חסה לאליק",
+                            "בצל סגול",
+                            "גבינת מוצרלה",
+                            "בצל צרוב",
+                            "מיונז",
+                            "ריבת בצל",
+                            "צ'דר טבעוני"
+                        ],
+                        2
+                    ),
+                    explanation: "בצ'יזבורגר המוסד שמים ארוגולה, חמוצים שלנו, צ'דר, בצל מקורמל ואיולי הבית."
+                },
+                {
+                    id: 3,
+                    type: "build",
+                    category: "הרכב את המנה • ספיישל",
+                    question: "הרכב את המבורגר האיטלקי ובחר את התוספות, הגבינה והרטבים שלו",
+                    correctIngredients: [
+                        "ארוגולה",
+                        "מיונז",
+                        "ריבת שרי",
+                        "חמאת פסטו",
+                        "גבינת מוצרלה"
+                    ],
+                    ingredients: buildInterleavedIngredients(
+                        [
+                            "ארוגולה",
+                            "מיונז",
+                            "ריבת שרי",
+                            "חמאת פסטו",
+                            "גבינת מוצרלה"
+                        ],
+                        [
+                            "ריבת בצל",
+                            "גבינת קממבר",
+                            "איולי הבית",
+                            "גבינות בושה",
+                            "חמאה מקסיקנית",
+                            "עגבנייה",
+                            "חסה לאליק"
+                        ],
+                        3
+                    ),
+                    explanation: "באיטלקי שמים ארוגולה, מיונז, ריבת שרי, חמאת פסטו וגבינת מוצרלה."
+                },
+                {
+                    id: 4,
+                    type: "single",
+                    category: "משקלים וקיד בורגר",
+                    question: "מה משקל הקציצה של המבורגר וצ'יזבורגר המוסד לעומת קציצת הבקר של קיד בורגר?",
+                    options: [
+                        "המבורגר וצ'יזבורגר המוסד 200 גרם, ואילו קיד בורגר מגיע עם קציצת בקר 120 גרם",
+                        "המבורגר וצ'יזבורגר המוסד 220 גרם, ואילו קיד בורגר מגיע עם קציצת בקר 150 גרם",
+                        "המבורגר וצ'יזבורגר המוסד 200 גרם, ואילו קיד בורגר מגיע עם קציצת בקר 100 גרם",
+                        "המבורגר וצ'יזבורגר המוסד 250 גרם, ואילו קיד בורגר מגיע עם קציצת בקר 140 גרם"
+                    ],
+                    correctIndex: 0,
+                    explanation: "המבורגר וצ'יזבורגר המוסד מגיעים 200 גרם, וקיד בורגר מגיע עם קציצת בקר 120 גרם, איולי הבית, חסה לאליק, עגבנייה וחמוצים שלנו."
+                },
+                {
+                    id: 5,
+                    type: "build",
+                    category: "הרכב את המנה • ספיישל",
+                    question: "הרכב את המבורגר יושע ובחר את התוספות, הגבינה והרוטב שלו",
+                    correctIngredients: [
+                        "חסה לאליק",
+                        "פונדו כרישה",
+                        "רוטב יין",
+                        "גבינת קממבר"
+                    ],
+                    ingredients: buildInterleavedIngredients(
+                        [
+                            "חסה לאליק",
+                            "פונדו כרישה",
+                            "רוטב יין",
+                            "גבינת קממבר"
+                        ],
+                        [
+                            "ארוגולה",
+                            "גבינות בושה",
+                            "בצל מקורמל",
+                            "איולי הבית",
+                            "גבינת מוצרלה",
+                            "רוטב באפלו",
+                            "ריבת בצל"
+                        ],
+                        4
+                    ),
+                    explanation: "ביושע שמים חסה לאליק, פונדו כרישה, רוטב יין וגבינת קממבר."
+                },
+                {
+                    id: 6,
+                    type: "build",
+                    category: "הרכב את המנה • ספיישל",
+                    question: "הרכב את המבורגר טראמפ ובחר את התוספות והרוטב שלו",
+                    correctIngredients: [
+                        "חסה לאליק",
+                        "עגבנייה",
+                        "ביצת עין",
+                        "טבעת בצל",
+                        "אווז צלוי",
+                        "איולי וויסקי"
+                    ],
+                    ingredients: buildInterleavedIngredients(
+                        [
+                            "חסה לאליק",
+                            "עגבנייה",
+                            "ביצת עין",
+                            "טבעת בצל",
+                            "אווז צלוי",
+                            "איולי וויסקי"
+                        ],
+                        [
+                            "צ'דר",
+                            "בצל סגול",
+                            "חמוצים שלנו",
+                            "בצל מקורמל",
+                            "איולי הבית",
+                            "רוטב באפלו",
+                            "בצל צרוב"
+                        ],
+                        5
+                    ),
+                    explanation: "בטראמפ שמים חסה לאליק, עגבנייה, ביצת עין, טבעת בצל, אווז צלוי ואיולי וויסקי."
+                },
+                {
+                    id: 7,
+                    type: "build",
+                    category: "הרכב את המנה • ספיישל",
+                    question: "הרכב את המבורגר אל צ'אפו ובחר את התוספות, הגבינה והרטבים שלו",
+                    correctIngredients: [
+                        "ארוגולה",
+                        "איולי פלפלים הבנרו",
+                        "חמאה מקסיקנית",
+                        "צ'דר",
+                        "סלסת עגבניות",
+                        "חלפניו מוחמץ",
+                        "נאצ'וס"
+                    ],
+                    ingredients: buildInterleavedIngredients(
+                        [
+                            "ארוגולה",
+                            "איולי פלפלים הבנרו",
+                            "חמאה מקסיקנית",
+                            "צ'דר",
+                            "סלסת עגבניות",
+                            "חלפניו מוחמץ",
+                            "נאצ'וס"
+                        ],
+                        [
+                            "ריבת מנגו צ'ילי",
+                            "חמאת פסטו",
+                            "גבינת מוצרלה",
+                            "עגבנייה",
+                            "בצל סגול",
+                            "איולי הבית",
+                            "רוטב באפלו"
+                        ],
+                        6
+                    ),
+                    explanation: "בהמבורגר אל צ'אפו שמים ארוגולה, איולי פלפלים הבנרו, חמאה מקסיקנית, צ'דר, סלסת עגבניות, חלפניו מוחמץ ונאצ'וס."
+                },
+                {
+                    id: 8,
+                    type: "build",
+                    category: "הרכב את המנה • ספיישל",
+                    question: "הרכב את המבורגר ארץ הפלאות ובחר את התוספות, הגבינה והרוטב שלו",
+                    correctIngredients: [
+                        "ארוגולה",
+                        "איולי פירות יער",
+                        "גבינות בושה",
+                        "ריבת בצל"
+                    ],
+                    ingredients: buildInterleavedIngredients(
+                        [
+                            "ארוגולה",
+                            "איולי פירות יער",
+                            "גבינות בושה",
+                            "ריבת בצל"
+                        ],
+                        [
+                            "ריבת שרי",
+                            "גבינת קממבר",
+                            "חסה לאליק",
+                            "ריבת מנגו צ'ילי",
+                            "בצל מקורמל",
+                            "רוטב יין",
+                            "גבינת מוצרלה"
+                        ],
+                        7
+                    ),
+                    explanation: "בארץ הפלאות שמים ארוגולה, איולי פירות יער, גבינות בושה וריבת בצל."
+                },
+                {
+                    id: 9,
+                    type: "build",
+                    category: "הרכב את המנה • סמאש",
+                    question: "הרכב את סמאש בורגר ובחר את התוספות, הגבינה והרטבים שלו",
+                    correctIngredients: [
+                        "מיונז",
+                        "ארוגולה",
+                        "חמוצים שלנו",
+                        "בצל צרוב",
+                        "צ'דר",
+                        "ריבת מנגו צ'ילי"
+                    ],
+                    ingredients: buildInterleavedIngredients(
+                        [
+                            "מיונז",
+                            "ארוגולה",
+                            "חמוצים שלנו",
+                            "בצל צרוב",
+                            "צ'דר",
+                            "ריבת מנגו צ'ילי"
+                        ],
+                        [
+                            "בצל מקורמל",
+                            "איולי הבית",
+                            "ריבת שרי",
+                            "איולי פלפלים הבנרו",
+                            "קולסלאו",
+                            "גבינת מוצרלה",
+                            "חסה לאליק"
+                        ],
+                        8
+                    ),
+                    explanation: "בסמאש בורגר שמים על שתי הקציצות שנמעכות על הפלנצ'ה מיונז, ארוגולה, חמוצים שלנו, בצל צרוב, צ'דר וריבת מנגו צ'ילי."
+                },
+                {
+                    id: 10,
+                    type: "single",
+                    category: "מנות עוף • הבדל מהותי",
+                    question: "לקוח מתלבט בין הצ'יקן של אמיל לצ'יקן אמריקה ושואל מה ההבדל המהותי בהכנת העוף. מה ההסבר הנכון?",
+                    options: [
+                        "הצ'יקן של אמיל מושרה במרינדת תבלינים ורוויון ולכן הוא חלבי, בעוד צ'יקן אמריקה מגיע בציפוי קורנפלקס ופנקו קריספי",
+                        "צ'יקן אמריקה מושרה במרינדת תבלינים ורוויון ולכן הוא חלבי, בעוד הצ'יקן של אמיל מגיע בציפוי קורנפלקס ופנקו קריספי",
+                        "הצ'יקן של אמיל נצלה על הפלנצ'ה ברוטב שום לימון חלבי, בעוד צ'יקן אמריקה מבושל בבישול ארוך ברוטב חריף מתוק",
+                        "שתי המנות מושרות ברוויון חלבי לפני הטיגון, אך צ'יקן אמריקה מצופה גם בפרמז'ן ובצ'דר נמס מעל"
+                    ],
+                    correctIndex: 0,
+                    explanation: "הצ'יקן של אמיל מושרה במרינדת תבלינים ורוויון ולכן הוא חלבי, בעוד צ'יקן אמריקה הוא קריספי צ'יקן בציפוי קורנפלקס ופנקו."
+                },
+                {
+                    id: 11,
+                    type: "build",
+                    category: "הרכב את המנה • עוף",
+                    question: "הרכב את הצ'יקן של אמיל ובחר את כל המרכיבים הנכונים שלו",
+                    correctIngredients: [
+                        "צ'יקן ב-14 תבלינים מושרה ברוויון",
+                        "חסה לאליק",
+                        "נענע",
+                        "עגבנייה",
+                        "איולי שום לימון"
+                    ],
+                    ingredients: buildInterleavedIngredients(
+                        [
+                            "צ'יקן ב-14 תבלינים מושרה ברוויון",
+                            "חסה לאליק",
+                            "נענע",
+                            "עגבנייה",
+                            "איולי שום לימון"
+                        ],
+                        [
+                            "קריספי צ'יקן בציפוי קורנפלקס ופנקו",
+                            "מיונז",
+                            "קולסלאו",
+                            "רוטב באפלו",
+                            "חמוצים שלנו",
+                            "איולי הבית",
+                            "ארוגולה"
+                        ],
+                        9
+                    ),
+                    explanation: "הצ'יקן של אמיל מכיל צ'יקן ב-14 תבלינים מושרה ברוויון, חסה לאליק, נענע, עגבנייה ואיולי שום לימון."
+                },
+                {
+                    id: 12,
+                    type: "build",
+                    category: "הרכב את המנה • עוף",
+                    question: "הרכב את צ'יקן אמריקה ובחר את כל המרכיבים הנכונים שלו",
+                    correctIngredients: [
+                        "קריספי צ'יקן בציפוי קורנפלקס ופנקו",
+                        "מיונז",
+                        "קולסלאו",
+                        "רוטב באפלו",
+                        "חמוצים שלנו"
+                    ],
+                    ingredients: buildInterleavedIngredients(
+                        [
+                            "קריספי צ'יקן בציפוי קורנפלקס ופנקו",
+                            "מיונז",
+                            "קולסלאו",
+                            "רוטב באפלו",
+                            "חמוצים שלנו"
+                        ],
+                        [
+                            "צ'יקן ב-14 תבלינים מושרה ברוויון",
+                            "איולי שום לימון",
+                            "חסה לאליק",
+                            "נענע",
+                            "ריבת מנגו צ'ילי",
+                            "איולי הבית",
+                            "עגבנייה"
+                        ],
+                        10
+                    ),
+                    explanation: "צ'יקן אמריקה מכיל קריספי צ'יקן בציפוי קורנפלקס ופנקו, מיונז, קולסלאו, רוטב באפלו וחמוצים שלנו."
+                },
+                {
+                    id: 13,
+                    type: "build",
+                    category: "הרכב את המנה • טבעוני",
+                    isVegan: true,
+                    question: "הרכב את צ'יזבורגר טבעוני ובחר את כל המרכיבים הנכונים שלו",
+                    correctIngredients: [
+                        "קציצת ביונד מיט",
+                        "בצל סגול",
+                        "מיונז טבעוני",
+                        "חסה לאליק",
+                        "עגבנייה",
+                        "צ'דר טבעוני"
+                    ],
+                    ingredients: buildInterleavedIngredients(
+                        [
+                            "קציצת ביונד מיט",
+                            "בצל סגול",
+                            "מיונז טבעוני",
+                            "חסה לאליק",
+                            "עגבנייה",
+                            "צ'דר טבעוני"
+                        ],
+                        [
+                            "צ'דר",
+                            "מיונז",
+                            "איולי הבית",
+                            "ארוגולה",
+                            "חמוצים שלנו",
+                            "בצל מקורמל",
+                            "גבינת מוצרלה"
+                        ],
+                        11
+                    ),
+                    explanation: "צ'יזבורגר טבעוני מכיל קציצת ביונד מיט, בצל סגול, מיונז טבעוני, חסה לאליק, עגבנייה וצ'דר טבעוני."
+                },
+                {
+                    id: 14,
+                    type: "build",
+                    category: "הרכב את התוספת • תוספות",
+                    question: "הרכב את התוספת צ'יפס פרמז'ן כמהין ובחר את המרכיבים שלה",
+                    correctIngredients: [
+                        "צ'יפס",
+                        "פרמז'ן",
+                        "כמהין"
+                    ],
+                    ingredients: buildInterleavedIngredients(
+                        [
+                            "צ'יפס",
+                            "פרמז'ן",
+                            "כמהין"
+                        ],
+                        [
+                            "פוטטוס",
+                            "צ'דר",
+                            "גבינת מוצרלה",
+                            "חריף",
+                            "מתוק",
+                            "נאגטס",
+                            "סלט הבית"
+                        ],
+                        12
+                    ),
+                    explanation: "צ'יפס פרמז'ן כמהין מורכב מצ'יפס, פרמז'ן וכמהין."
+                },
+                {
+                    id: 15,
+                    type: "single",
+                    category: "תוספות • כנפיים",
+                    question: "לקוח מבקש להזמין כנפיים. כמה יחידות יש במנה ואילו רטבים קיימים לבחירה בתפריט?",
+                    options: [
+                        "8 יחידות, ברוטב חריף או מתוק",
+                        "10 יחידות, ברוטב שום לימון או מתוק",
+                        "8 יחידות, ברוטב באפלו או שום לימון",
+                        "6 יחידות, ברוטב חריף או באפלו"
+                    ],
+                    correctIndex: 0,
+                    explanation: "מנת הכנפיים בתפריט מגיעה 8 יחידות עם בחירה בין רוטב חריף לרוטב מתוק."
+                },
+                {
+                    id: 16,
+                    type: "single",
+                    category: "רגישויות וגלוטן • נוהל דלפק",
+                    question: "לקוח עם רגישות לגלוטן מבקש להזמין מהתפריט עם לחמנייה ללא גלוטן. מה הנוהל הנכון בדלפק ומה אסור להציע לו?",
+                    options: [
+                        "יש לחמנייה ללא גלוטן אך אי אפשר להזמין ללא גלוטן המבורגר טראמפ, צ'יקן אמריקה, הצ'יקן של אמיל ונאגטס, ותמיד נותנים גילוי נאות שהמטבח אינו סטרילי",
+                        "יש לחמנייה ללא גלוטן אך אי אפשר להזמין ללא גלוטן המבורגר אל צ'אפו, צ'יזבורגר טבעוני ונאגטס, וההכנה מתבצעת בעמדה סטרילית לחלוטין מגלוטן",
+                        "יש לחמנייה ללא גלוטן לכל המנות בתפריט ללא יוצא מן הכלל כולל טראמפ והצ'יקנים, ואין צורך בגילוי נאות כי הלחמנייה ארוזה בנפרד",
+                        "יש לחמנייה ללא גלוטן אך אי אפשר להזמין ללא גלוטן צ'יזבורגר המוסד, המבורגר יושע והאיטלקי, ותמיד נותנים גילוי נאות שהמטבח אינו סטרילי"
+                    ],
+                    correctIndex: 0,
+                    explanation: "בכל שאר המנות ניתן להחליף ללחמנייה ללא גלוטן, מלבד טראמפ בגלל טבעת הבצל ורוטב הוויסקי, צ'יקן אמריקה בגלל ציפוי הקורנפלקס והפנקו, הצ'יקן של אמיל בגלל מרינדת הרוויון והכנת העוף, ונאגטס שמכילים גלוטן. בכל הזמנה חובה למסור גילוי נאות שהמטבח אינו סטרילי."
+                }
+            ];
+
+            // מצב האפליקציה
+            var state = {
+                employeeName: "",
+                instantFeedback: true,
+                currentQuestionIndex: 0,
+                userAnswers: new Array(QUIZ_QUESTIONS.length).fill(null),
+                completedAt: null
+            };
+
+            // הפניות לאלמנטים
+            var els = {
+                welcomeQCount: document.getElementById("welcome-q-count"),
+                reviewTotalLabel: document.getElementById("review-total-label"),
+                screenWelcome: document.getElementById("screen-welcome"),
+                screenQuiz: document.getElementById("screen-quiz"),
+                screenResults: document.getElementById("screen-results"),
+                startForm: document.getElementById("start-form"),
+                employeeNameInput: document.getElementById("employee-name"),
+                nameError: document.getElementById("name-error"),
+                instantToggle: document.getElementById("instant-feedback-toggle"),
+                headerStatus: document.getElementById("header-status"),
+                headerEmployeeName: document.getElementById("header-employee-name"),
+                headerProgressBadge: document.getElementById("header-progress-badge"),
+                topProgressContainer: document.getElementById("top-progress-container"),
+                topProgressBar: document.getElementById("top-progress-bar"),
+                questionCategory: document.getElementById("question-category"),
+                questionCounterText: document.getElementById("question-counter-text"),
+                questionTitle: document.getElementById("question-title"),
+                builderToolbar: document.getElementById("builder-toolbar"),
+                selectedIngredientsCounter: document.getElementById("selected-ingredients-counter"),
+                btnClearSelection: document.getElementById("btn-clear-selection"),
+                optionsContainer: document.getElementById("options-container"),
+                builderSubmitWrapper: document.getElementById("builder-submit-wrapper"),
+                btnSubmitBuild: document.getElementById("btn-submit-build"),
+                instantFeedbackBox: document.getElementById("instant-feedback-box"),
+                feedbackTitle: document.getElementById("feedback-title"),
+                feedbackExplanation: document.getElementById("feedback-explanation"),
+                btnPrev: document.getElementById("btn-prev"),
+                btnNext: document.getElementById("btn-next"),
+                resultStatusBanner: document.getElementById("result-status-banner"),
+                resultEmployeeTitle: document.getElementById("result-employee-title"),
+                resultTimestamp: document.getElementById("result-timestamp"),
+                resultScoreNumber: document.getElementById("result-score-number"),
+                resultCorrectRatio: document.getElementById("result-correct-ratio"),
+                resultSummaryText: document.getElementById("result-summary-text"),
+                btnCopyManager: document.getElementById("btn-copy-manager"),
+                btnRetake: document.getElementById("btn-retake"),
+                copyToast: document.getElementById("copy-toast"),
+                reviewList: document.getElementById("review-list"),
+                clipboardHelper: document.getElementById("clipboard-helper")
+            };
+
+            els.welcomeQCount.textContent = String(QUIZ_QUESTIONS.length);
+            els.reviewTotalLabel.textContent = "מעבר על כל " + QUIZ_QUESTIONS.length + " השאלות";
+
+            function isQuestionCompleted(idx) {
+                var q = QUIZ_QUESTIONS[idx];
+                var ans = state.userAnswers[idx];
+                if (ans === null || ans === undefined) return false;
+                if (q.type === "build") {
+                    return Boolean(ans.submitted);
+                }
+                return typeof ans === "number";
+            }
+
+            function isQuestionCorrect(idx) {
+                var q = QUIZ_QUESTIONS[idx];
+                var ans = state.userAnswers[idx];
+                if (!isQuestionCompleted(idx)) return false;
+
+                if (q.type === "single") {
+                    return ans === q.correctIndex;
+                }
+
+                var selectedSet = new Set(ans.selected || []);
+                var correctSet = new Set(q.correctIngredients);
+                if (selectedSet.size !== correctSet.size) return false;
+                var allMatch = true;
+                correctSet.forEach(function (item) {
+                    if (!selectedSet.has(item)) {
+                        allMatch = false;
+                    }
+                });
+                return allMatch;
+            }
+
+            function showScreen(targetScreen) {
+                els.screenWelcome.classList.add("hidden");
+                els.screenQuiz.classList.add("hidden");
+                els.screenResults.classList.add("hidden");
+                targetScreen.classList.remove("hidden");
+                targetScreen.classList.remove("fade-enter");
+                void targetScreen.offsetWidth;
+                targetScreen.classList.add("fade-enter");
+            }
+
+            els.startForm.addEventListener("submit", function (e) {
+                e.preventDefault();
+                var rawName = els.employeeNameInput.value ? els.employeeNameInput.value.trim() : "";
+                if (rawName.length < 2) {
+                    els.nameError.classList.remove("hidden");
+                    els.employeeNameInput.focus();
+                    return;
+                }
+
+                els.nameError.classList.add("hidden");
+                state.employeeName = rawName;
+                state.instantFeedback = Boolean(els.instantToggle.checked);
+                state.currentQuestionIndex = 0;
+                state.userAnswers = new Array(QUIZ_QUESTIONS.length).fill(null);
+                state.completedAt = null;
+
+                els.headerEmployeeName.textContent = "עובד: " + state.employeeName;
+                els.headerStatus.classList.remove("hidden");
+                els.topProgressContainer.classList.remove("hidden");
+
+                showScreen(els.screenQuiz);
+                renderQuestion();
+            });
+
+            function renderQuestion() {
+                var idx = state.currentQuestionIndex;
+                var q = QUIZ_QUESTIONS[idx];
+                var completed = isQuestionCompleted(idx);
+
+                var pct = ((idx + 1) / QUIZ_QUESTIONS.length) * 100;
+                els.topProgressBar.style.width = pct + "%";
+                els.headerProgressBadge.textContent = (idx + 1) + " / " + QUIZ_QUESTIONS.length;
+
+                els.questionCategory.textContent = q.category;
+                els.questionCategory.classList.toggle("is-vegan-cat", Boolean(q.isVegan));
+
+                els.questionCounterText.textContent = "שאלה " + (idx + 1) + " מתוך " + QUIZ_QUESTIONS.length;
+                els.questionTitle.textContent = q.question;
+
+                els.optionsContainer.innerHTML = "";
+
+                if (q.type === "build") {
+                    renderBuildQuestion(idx, q, completed);
+                } else {
+                    renderSingleQuestion(idx, q, completed);
+                }
+
+                if (completed && state.instantFeedback) {
+                    var ok = isQuestionCorrect(idx);
+                    els.instantFeedbackBox.classList.remove("hidden", "feedback-ok", "feedback-bad");
+                    if (ok) {
+                        els.instantFeedbackBox.classList.add("feedback-ok");
+                        els.feedbackTitle.textContent = q.type === "build" ? "הרכבה מדויקת" : "תשובה נכונה";
+                    } else {
+                        els.instantFeedbackBox.classList.add("feedback-bad");
+                        els.feedbackTitle.textContent = q.type === "build" ? "הרכבה לא מדויקת" : "תשובה שגויה";
+                    }
+                    els.feedbackExplanation.textContent = q.explanation;
+                } else {
+                    els.instantFeedbackBox.classList.add("hidden");
+                }
+
+                els.btnPrev.disabled = idx === 0;
+                els.btnNext.disabled = !completed;
+                els.btnNext.textContent = idx === QUIZ_QUESTIONS.length - 1 ? "סיום וציון" : "השאלה הבאה";
+            }
+
+            function renderBuildQuestion(idx, q, completed) {
+                if (!state.userAnswers[idx] || typeof state.userAnswers[idx] !== "object") {
+                    state.userAnswers[idx] = { selected: [], submitted: false };
+                }
+
+                var ansObj = state.userAnswers[idx];
+                var selectedSet = new Set(ansObj.selected);
+                var correctSet = new Set(q.correctIngredients);
+
+                els.builderToolbar.classList.remove("hidden");
+                els.selectedIngredientsCounter.textContent = "נבחרו: " + ansObj.selected.length;
+                els.btnClearSelection.classList.toggle("hidden", completed || ansObj.selected.length === 0);
+
+                if (!completed) {
+                    els.builderSubmitWrapper.classList.remove("hidden");
+                    els.btnSubmitBuild.disabled = ansObj.selected.length === 0;
+                } else {
+                    els.builderSubmitWrapper.classList.add("hidden");
+                }
+
+                els.optionsContainer.className = "ingredients-grid";
+
+                q.ingredients.forEach(function (ing) {
+                    var isSelected = selectedSet.has(ing);
+                    var isRequired = correctSet.has(ing);
+
+                    var btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "ingredient-btn";
+
+                    var rightHtml = "";
+
+                    if (!completed) {
+                        if (isSelected) {
+                            btn.classList.add("is-selected");
+                            rightHtml = '<span class="check-box">✓</span>';
+                        } else {
+                            rightHtml = '<span class="check-box"></span>';
+                        }
+                    } else if (state.instantFeedback) {
+                        btn.disabled = true;
+                        if (isSelected && isRequired) {
+                            btn.classList.add("res-correct");
+                            rightHtml = '<span class="status-tag tag-ok">✓ נכון</span>';
+                        } else if (!isSelected && isRequired) {
+                            btn.classList.add("res-missing");
+                            rightHtml = '<span class="status-tag tag-miss">חסר</span>';
+                        } else if (isSelected && !isRequired) {
+                            btn.classList.add("res-wrong");
+                            rightHtml = '<span class="status-tag tag-bad">✗ לא במנה</span>';
+                        } else {
+                            btn.classList.add("res-dim");
+                        }
+                    } else {
+                        btn.disabled = true;
+                        if (isSelected) {
+                            btn.classList.add("is-selected");
+                            rightHtml = '<span class="check-box">✓</span>';
+                        } else {
+                            rightHtml = '<span class="check-box"></span>';
+                        }
+                    }
+
+                    var labelSpan = document.createElement("span");
+                    labelSpan.textContent = ing;
+                    btn.appendChild(labelSpan);
+
+                    if (rightHtml) {
+                        var tempDiv = document.createElement("div");
+                        tempDiv.innerHTML = rightHtml;
+                        if (tempDiv.firstElementChild) {
+                            btn.appendChild(tempDiv.firstElementChild);
+                        }
+                    }
+
+                    if (!completed) {
+                        btn.addEventListener("click", function () {
+                            if (selectedSet.has(ing)) {
+                                ansObj.selected = ansObj.selected.filter(function (item) {
+                                    return item !== ing;
+                                });
+                            } else {
+                                ansObj.selected.push(ing);
+                            }
+                            renderQuestion();
+                        });
+                    }
+
+                    els.optionsContainer.appendChild(btn);
+                });
+            }
+
+            els.btnClearSelection.addEventListener("click", function () {
+                var idx = state.currentQuestionIndex;
+                var q = QUIZ_QUESTIONS[idx];
+                if (q.type === "build" && !isQuestionCompleted(idx) && state.userAnswers[idx]) {
+                    state.userAnswers[idx].selected = [];
+                    renderQuestion();
+                }
+            });
+
+            els.btnSubmitBuild.addEventListener("click", function () {
+                var idx = state.currentQuestionIndex;
+                var q = QUIZ_QUESTIONS[idx];
+                if (q.type === "build" && state.userAnswers[idx] && state.userAnswers[idx].selected.length > 0) {
+                    state.userAnswers[idx].submitted = true;
+                    renderQuestion();
+                }
+            });
+
+            function renderSingleQuestion(idx, q, completed) {
+                els.builderToolbar.classList.add("hidden");
+                els.builderSubmitWrapper.classList.add("hidden");
+                els.optionsContainer.className = "single-list";
+
+                var selectedAnswer = state.userAnswers[idx];
+                var letters = ["א", "ב", "ג", "ד"];
+
+                q.options.forEach(function (optionText, optIdx) {
+                    var btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "single-option";
+
+                    if (!completed) {
+                        if (optIdx === selectedAnswer) {
+                            btn.classList.add("opt-picked");
+                        }
+                    } else if (state.instantFeedback) {
+                        btn.disabled = true;
+                        if (optIdx === q.correctIndex) {
+                            btn.classList.add("opt-correct");
+                        } else if (optIdx === selectedAnswer) {
+                            btn.classList.add("opt-wrong");
+                        } else {
+                            btn.classList.add("opt-dim");
+                        }
+                    } else {
+                        btn.disabled = true;
+                        if (optIdx === selectedAnswer) {
+                            btn.classList.add("opt-picked");
+                        }
+                    }
+
+                    var badge = document.createElement("span");
+                    badge.className = "letter-badge";
+                    badge.textContent = letters[optIdx] || String(optIdx + 1);
+
+                    var textSpan = document.createElement("span");
+                    textSpan.textContent = optionText;
+
+                    btn.appendChild(badge);
+                    btn.appendChild(textSpan);
+
+                    if (!completed || !state.instantFeedback) {
+                        btn.addEventListener("click", function () {
+                            state.userAnswers[idx] = optIdx;
+                            renderQuestion();
+                        });
+                    }
+
+                    els.optionsContainer.appendChild(btn);
+                });
+            }
+
+            els.btnPrev.addEventListener("click", function () {
+                if (state.currentQuestionIndex > 0) {
+                    state.currentQuestionIndex--;
+                    renderQuestion();
+                }
+            });
+
+            els.btnNext.addEventListener("click", function () {
+                if (!isQuestionCompleted(state.currentQuestionIndex)) return;
+
+                if (state.currentQuestionIndex < QUIZ_QUESTIONS.length - 1) {
+                    state.currentQuestionIndex++;
+                    renderQuestion();
+                } else {
+                    finishQuiz();
+                }
+            });
+
+            function finishQuiz() {
+                state.completedAt = new Date();
+                var correctCount = 0;
+
+                for (var i = 0; i < QUIZ_QUESTIONS.length; i++) {
+                    if (isQuestionCorrect(i)) {
+                        correctCount++;
+                    }
+                }
+
+                var score = Math.round((correctCount / QUIZ_QUESTIONS.length) * 100);
+                var passed = score >= 80;
+
+                els.topProgressBar.style.width = "100%";
+                els.headerProgressBadge.textContent = "הושלם";
+
+                els.resultStatusBanner.className = "status-banner " + (passed ? "banner-pass" : "banner-fail");
+                if (passed) {
+                    els.resultStatusBanner.textContent = "עבר בהצלחה";
+                    els.resultEmployeeTitle.textContent = "כל הכבוד, " + state.employeeName;
+                    els.resultScoreNumber.style.color = "var(--brand-sage)";
+                    els.resultSummaryText.textContent = "המבחן הושלם בהצלחה. לחץ על העתק תוצאות למנהל ושלח בוואטסאפ.";
+                } else {
+                    els.resultStatusBanner.textContent = "נדרש חיזוק • ציון עובר 80";
+                    els.resultEmployeeTitle.textContent = state.employeeName + ", כדאי לחזור על המרכיבים";
+                    els.resultScoreNumber.style.color = "var(--brand-red)";
+                    els.resultSummaryText.textContent = "עבור על השאלות שסומנו בשגוי מטה ונסה שוב לאחר חזרה על התפריט.";
+                }
+
+                var dateStr = state.completedAt.toLocaleDateString("he-IL");
+                var timeStr = state.completedAt.toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" });
+                els.resultTimestamp.textContent = dateStr + " • " + timeStr;
+
+                els.resultScoreNumber.textContent = String(score);
+                els.resultCorrectRatio.textContent = correctCount + "/" + QUIZ_QUESTIONS.length;
+
+                renderReviewList();
+                showScreen(els.screenResults);
+                window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+
+            function renderReviewList() {
+                els.reviewList.innerHTML = "";
+
+                QUIZ_QUESTIONS.forEach(function (q, idx) {
+                    var ok = isQuestionCorrect(idx);
+
+                    var card = document.createElement("div");
+                    card.className = "review-card" + (ok ? "" : " is-wrong");
+
+                    var top = document.createElement("div");
+                    top.className = "review-top";
+
+                    var metaSpan = document.createElement("span");
+                    metaSpan.textContent = "שאלה " + (idx + 1) + " • " + q.category;
+
+                    var pillSpan = document.createElement("span");
+                    pillSpan.className = ok ? "pill-ok" : "pill-bad";
+                    pillSpan.textContent = ok ? "נכון" : "שגוי";
+
+                    top.appendChild(metaSpan);
+                    top.appendChild(pillSpan);
+                    card.appendChild(top);
+
+                    var qTitle = document.createElement("div");
+                    qTitle.className = "review-q";
+                    qTitle.textContent = q.question;
+                    card.appendChild(qTitle);
+
+                    if (q.type === "build") {
+                        var ansObj = state.userAnswers[idx] || { selected: [] };
+                        var selectedSet = new Set(ansObj.selected);
+                        var correctSet = new Set(q.correctIngredients);
+
+                        var tagsWrap = document.createElement("div");
+                        tagsWrap.className = "review-tags";
+
+                        q.ingredients.forEach(function (ing) {
+                            var picked = selectedSet.has(ing);
+                            var required = correctSet.has(ing);
+                            if (!picked && !required) return;
+
+                            var tag = document.createElement("span");
+                            tag.className = "r-tag";
+                            if (picked && required) {
+                                tag.classList.add("r-tag-ok");
+                                tag.textContent = "✓ " + ing;
+                            } else if (!picked && required) {
+                                tag.classList.add("r-tag-miss");
+                                tag.textContent = "חסר: " + ing;
+                            } else {
+                                tag.classList.add("r-tag-bad");
+                                tag.textContent = "✗ " + ing;
+                            }
+                            tagsWrap.appendChild(tag);
+                        });
+
+                        card.appendChild(tagsWrap);
+                    } else {
+                        var userIdx = state.userAnswers[idx];
+                        var userLine = document.createElement("div");
+                        userLine.className = "review-ans-line";
+                        userLine.style.color = ok ? "var(--brand-sage)" : "var(--brand-red)";
+                        userLine.textContent = "התשובה שנבחרה: " + (q.options[userIdx] || "לא נבחרה תשובה");
+                        card.appendChild(userLine);
+
+                        if (!ok) {
+                            var rightLine = document.createElement("div");
+                            rightLine.className = "review-ans-line";
+                            rightLine.style.color = "var(--brand-sage)";
+                            rightLine.textContent = "התשובה הנכונה: " + q.options[q.correctIndex];
+                            card.appendChild(rightLine);
+                        }
+                    }
+
+                    var exp = document.createElement("div");
+                    exp.className = "review-exp";
+                    exp.textContent = q.explanation;
+                    card.appendChild(exp);
+
+                    els.reviewList.appendChild(card);
+                });
+            }
+
+            function copyTextFallback(text) {
+                if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+                    navigator.clipboard.writeText(text).then(function () {
+                        showCopyToast();
+                    }).catch(function () {
+                        execCommandCopy(text);
+                    });
+                } else {
+                    execCommandCopy(text);
+                }
+            }
+
+            function execCommandCopy(text) {
+                els.clipboardHelper.value = text;
+                els.clipboardHelper.focus();
+                els.clipboardHelper.select();
+                els.clipboardHelper.setSelectionRange(0, text.length);
+                try {
+                    document.execCommand("copy");
+                } catch (err) {
+                    // התעלמות משגיאת העתקה בסביבות מוגבלות
+                }
+                showCopyToast();
+            }
+
+            function showCopyToast() {
+                els.copyToast.classList.remove("hidden");
+                setTimeout(function () {
+                    els.copyToast.classList.add("hidden");
+                }, 4500);
+            }
+
+            els.btnCopyManager.addEventListener("click", function () {
+                var correctCount = 0;
+                var wrongLines = [];
+
+                QUIZ_QUESTIONS.forEach(function (q, idx) {
+                    if (isQuestionCorrect(idx)) {
+                        correctCount++;
+                    } else {
+                        var line = "• שאלה " + (idx + 1) + ": " + q.question;
+                        if (q.type === "build") {
+                            var ansObj = state.userAnswers[idx] || { selected: [] };
+                            var selectedSet = new Set(ansObj.selected);
+                            var correctSet = new Set(q.correctIngredients);
+                            var missed = q.correctIngredients.filter(function (i) {
+                                return !selectedSet.has(i);
+                            });
+                            var extra = ansObj.selected.filter(function (i) {
+                                return !correctSet.has(i);
+                            });
+                            var details = [];
+                            if (missed.length > 0) details.push("חסר: " + missed.join(", "));
+                            if (extra.length > 0) details.push("מיותר: " + extra.join(", "));
+                            if (details.length > 0) line += " [" + details.join(" | ") + "]";
+                        }
+                        wrongLines.push(line);
+                    }
+                });
+
+                var score = Math.round((correctCount / QUIZ_QUESTIONS.length) * 100);
+                var statusLabel = score >= 80 ? "עבר בהצלחה" : "נדרש שיפור";
+                var completedDate = state.completedAt || new Date();
+                var dateStr = completedDate.toLocaleDateString("he-IL");
+                var timeStr = completedDate.toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" });
+
+                var report = "*HAMOSAD - תוצאות מבחן תפריט דלפק*\n";
+                report += "שם: " + state.employeeName + "\n";
+                report += "מועד: " + dateStr + " " + timeStr + "\n";
+                report += "ציון: " + score + "/100 (" + correctCount + "/" + QUIZ_QUESTIONS.length + ")\n";
+                report += "סטטוס: " + statusLabel;
+
+                if (wrongLines.length > 0) {
+                    report += "\n\nטעויות לחיזוק:\n" + wrongLines.join("\n");
+                } else {
+                    report += "\n\nללא טעויות.";
+                }
+
+                copyTextFallback(report);
+            });
+
+            els.btnRetake.addEventListener("click", function () {
+                state.currentQuestionIndex = 0;
+                state.userAnswers = new Array(QUIZ_QUESTIONS.length).fill(null);
+                state.completedAt = null;
+                els.copyToast.classList.add("hidden");
+                showScreen(els.screenQuiz);
+                renderQuestion();
+                window.scrollTo({ top: 0, behavior: "smooth" });
+            });
+        })();
+    </script>
+</body>
+</html>
